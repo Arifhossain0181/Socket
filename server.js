@@ -4,13 +4,37 @@
 import dotenv from 'dotenv';
 import express from 'express';
 import cors from 'cors';
+import { createServer } from 'http';
 import { connectDB, getCollection, closeDB } from './config/database.js';
+import { Server } from 'socket.io';
+import { orderHandler } from './socket/orderhandler.js';
 
 // Load environment variables
 dotenv.config();
 
-// Create Express app
+// Create Express app and HTTP server for Socket.IO
 const app = express();
+const httpServer = createServer(app);
+
+const io = new Server(httpServer, {
+  cors: {
+    origin: '*',
+    methods: ['GET', 'POST']
+  }
+});
+
+io.on('connection', (socket) => {
+  console.log('user connected', socket.id);
+  socket.emit("connected" ,{message:`User ${socket.id} connected successfully`});
+  //  for handling the orders
+
+  //order id
+
+  console.log(generateOrderId())
+  orderHandler(io,socket)
+
+
+});
 
 // Middleware
 app.use(cors({ origin: process.env.CLIENT_URL || '*', credentials: true }));
@@ -119,7 +143,7 @@ process.on('SIGINT', shutdown);
 const PORT = process.env.PORT || 5000;
 
 connectDB().then(() => {
-  app.listen(PORT, () => {
+  httpServer.listen(PORT, () => {
     console.log(`
 ╔════════════════════════════════════════╗
 ║  🚀 Server Running                     ║

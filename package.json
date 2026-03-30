@@ -2,6 +2,7 @@
   "name": "order-tracking-backend",
   "version": "1.0.0",
   "description": "Real-time order tracking backend - Learn Socket.IO",
+  "type": "module",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
