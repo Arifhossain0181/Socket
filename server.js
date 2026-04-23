@@ -28,7 +28,9 @@ io.on('connection', (socket) => {
   socket.emit("connected" ,{message:`User ${socket.id} connected successfully`});
   //  for handling the orders
 
-  //order id
+  //order id 
+  // for oreder handling
+ 
 
   console.log(generateOrderId())
   orderHandler(io,socket)

@@ -9,8 +9,20 @@ export const orderhandler = (io, socket) => {
             const validation = validatteOrder(data)
             if(!validation.valid){
                 callback({ success: false, message: validation.message });
-                return;
+                return
             }
+            const totals = calculateOrderTotal(data.items); 
+            const orderId = generateOrderId();
+            const order = createOderDocumnet(data,orderId,totals);
+            const ordersCollection = getCollection('orders');
+            await ordersCollection.insertOne({ ...order, createdAt: new Date() });
+            socket.join(`order-${orderId}`);
+            socket.join(`customers`)
+
+            io.to(`admin`).emit(`newOrder`,{order})
+
+            callback({ success: true, message: 'Order placed successfully', orderId });
+            console.log(`Order ${orderId} placed successfully by ${socket.id}`);
 
         }
         catch(error){
